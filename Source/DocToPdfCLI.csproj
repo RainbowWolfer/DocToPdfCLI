@@ -21,7 +21,16 @@
 
 		<InformationalVersion>$(Version)-build.$(BuildTime)</InformationalVersion>
 
+		<ApplicationIcon>app.ico</ApplicationIcon>
+
 	</PropertyGroup>
+
+	<ItemGroup>
+		<None Remove="app.ico" />
+		<None Remove="app.png" />
+		<None Remove="app2.ico" />
+		<None Remove="app2.png" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<COMReference Include="Microsoft.Office.Interop.Word">
@@ -33,6 +42,13 @@
 			<Isolated>false</Isolated>
 			<EmbedInteropTypes>true</EmbedInteropTypes>
 		</COMReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="app.ico" />
+		<Resource Include="app.png" />
+		<Resource Include="app2.ico" />
+		<Resource Include="app2.png" />
 	</ItemGroup>
 
 </Project>

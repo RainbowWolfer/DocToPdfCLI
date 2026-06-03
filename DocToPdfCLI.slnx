@@ -5,5 +5,5 @@
     <File Path="LICENSE.txt" />
     <File Path="README.md" />
   </Folder>
-  <Project Path="DocToPdfCLI/DocToPdfCLI.csproj" />
+  <Project Path="Source/DocToPdfCLI.csproj" />
 </Solution>
