@@ -8,7 +8,7 @@
 #define MyAppCompanyName "RainbowWolfer"
 #define MyAppURL ""
 #define MyAppExeName "DocToPdfCLI.exe"
-#define BuildOutputDir ".\..\Source\bin\Debug\net10.0"
+#define BuildOutputDir ".\..\Source\bin\Release\net472"
 #define MainExePath BuildOutputDir + "\" + MyAppExeName
 #define MyAppVersion GetFileVersion(MainExePath)
 #define FileDescription "Doc To Pdf CLI Installer"
@@ -167,6 +167,6 @@ Root: HKCR; Subkey: "Directory\Background\shell\{#FolderContextMenuName}\shell\c
 [Code]
 function InitializeSetup: Boolean;
 begin
-  Dependency_AddDotNet100Desktop;
+  Dependency_AddDotNet47;
   Result := True;
 end;

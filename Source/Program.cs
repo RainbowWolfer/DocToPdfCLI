@@ -2,6 +2,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace DocToPdfCLI;
 
@@ -9,6 +11,20 @@ internal class Program
 {
 	private static void Main(string[] args)
 	{
+		// ==================== 系统诊断信息 ====================
+		Console.ForegroundColor = ConsoleColor.DarkCyan;
+		Console.WriteLine($"╔════════════════════════════════════════════╗");
+		Console.WriteLine($"║           DocToPdfCLI - System Info        ║");
+		Console.WriteLine($"╠════════════════════════════════════════════╣");
+		Console.WriteLine($"║ Process Bit        : {(Environment.Is64BitProcess ? "64-bit" : "32-bit"),-20} ║");
+		Console.WriteLine($"║ OS Bit             : {(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit"),-20} ║");
+		Console.WriteLine($"║ OS Version         : {Environment.OSVersion.VersionString,-20} ║");
+		Console.WriteLine($"║ .NET Runtime       : {Environment.Version,-20} ║");
+		Console.WriteLine($"║ CLR Version        : {RuntimeEnvironment.GetSystemVersion(),-20} ║");
+		Console.WriteLine($"╚════════════════════════════════════════════╝");
+		Console.ResetColor();
+		Console.WriteLine();
+
 		if (args.Length == 0)
 		{
 			return;
@@ -31,7 +47,8 @@ internal class Program
 		Console.ForegroundColor = ConsoleColor.Cyan;
 		Console.WriteLine("=========================================");
 		Console.WriteLine($"[Stage 1/3] Task Initialization");
-		Console.WriteLine($"Target Path     : {Path.GetFileName(inputPath)} {(isDirectory ? "(Folder)" : "(File)")}");
+		Console.WriteLine($"Target Name     : {Path.GetFileName(inputPath)} {(isDirectory ? "(Folder)" : "(File)")}");
+		Console.WriteLine($"Target Path     : {inputPath}");
 		Console.WriteLine($"Quality Tier    : {qualityMode.ToUpper()}");
 		Console.WriteLine($"Include Markup  : {(hasMarkup ? "YES" : "NO")}");
 		Console.WriteLine("=========================================\n");
@@ -121,7 +138,7 @@ internal class Program
 				Console.WriteLine($"[Stage 3/3] ✅ All {successCount} task(s) completed successfully!");
 				Console.ResetColor();
 				// 成功则延迟2秒自动关闭，让人能看一眼结果
-				System.Threading.Thread.Sleep(2000);
+				Thread.Sleep(2000);
 			}
 			else
 			{
