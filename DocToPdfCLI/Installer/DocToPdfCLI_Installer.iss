@@ -124,6 +124,47 @@ Root: HKCR; Subkey: "Word.Document.12\shell\ConvertPDFMenu\shell\cmd5\command"; 
 Root: HKCR; Subkey: "Word.Document.12\shell\ConvertPDFMenu\shell\cmd6"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Low Quality (With Markup)"; Flags: uninsdeletekey
 Root: HKCR; Subkey: "Word.Document.12\shell\ConvertPDFMenu\shell\cmd6\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""low_markup"""; Flags: uninsdeletekey
 
+;; ==========================================
+;; 1. 针对 文件夹图标 (Directory) 右键
+;; ==========================================
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Convert to PDF (Folder)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Flags: uninsdeletekey
+; 允许在多选文件夹时显示此菜单
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"; Flags: uninsdeletekey
+
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd1"; ValueType: string; ValueName: "MUIVerb"; ValueData: "High Quality (Archive)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd1\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""high"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd2"; ValueType: string; ValueName: "MUIVerb"; ValueData: "High Quality (With Markup)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd2\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""high_markup"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd3"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Mid Quality (Standard)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd3\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""mid"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd4"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Mid Quality (With Markup)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd4\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""mid_markup"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd5"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Low Quality (Web/Draft)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd5\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""low"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd6"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Low Quality (With Markup)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\shell\ConvertPDFFolderMenu\shell\cmd6\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%1"" ""low_markup"""; Flags: uninsdeletekey
+
+
+;; ==========================================
+;; 2. 针对 文件夹内部空白处 (Directory\Background) 右键
+;; ==========================================
+; 注意：空白处右键传递给程序的参数是 "%V"（代表当前所在文件夹的路径），而不是 "%1"
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Convert to PDF (Folder)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Flags: uninsdeletekey
+
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd1"; ValueType: string; ValueName: "MUIVerb"; ValueData: "High Quality (Archive)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd1\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%V"" ""high"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd2"; ValueType: string; ValueName: "MUIVerb"; ValueData: "High Quality (With Markup)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd2\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%V"" ""high_markup"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd3"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Mid Quality (Standard)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd3\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%V"" ""mid"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd4"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Mid Quality (With Markup)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd4\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%V"" ""mid_markup"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd5"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Low Quality (Web/Draft)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd5\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%V"" ""low"""; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd6"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Low Quality (With Markup)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "Directory\Background\shell\ConvertPDFFolderMenu\shell\cmd6\command"; ValueType: string; ValueData: """{app}\DocToPdfCLI.exe"" ""%V"" ""low_markup"""; Flags: uninsdeletekey
 
 [Code]
 function InitializeSetup: Boolean;

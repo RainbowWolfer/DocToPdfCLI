@@ -1,4 +1,7 @@
 ﻿using Microsoft.Office.Interop.Word;
+using System;
+using System.IO;
+using System.Linq;
 
 namespace DocToPdfCLI;
 
@@ -6,31 +9,29 @@ internal class Program
 {
 	private static void Main(string[] args)
 	{
-		if (args.Length == 0 || !File.Exists(args[0]))
+		if (args.Length == 0)
 		{
 			return;
 		}
 
-		string sourcePath = Path.GetFullPath(args[0]);
-		string targetPath = Path.ChangeExtension(sourcePath, ".pdf");
-		string fileName = Path.GetFileName(sourcePath);
-
-		// 默认模式为 mid (标准质量)
+		string inputPath = Path.GetFullPath(args[0]);
 		string inputMode = args.Length > 1 ? args[1].ToLower() : "mid";
 
-		// ==========================================
-		// 解析模式逻辑 (分离 "质量" 和 "批注" 状态)
-		// ==========================================
+		// 如果既不是文件也不是文件夹，直接退出
+		bool isFile = File.Exists(inputPath);
+		bool isDirectory = Directory.Exists(inputPath);
+		if (!isFile && !isDirectory)
+		{
+			return;
+		}
+
 		bool hasMarkup = inputMode.EndsWith("_markup");
 		string qualityMode = inputMode.Replace("_markup", "");
 
-		// ==========================================
-		// 1. 打印初始化信息
-		// ==========================================
 		Console.ForegroundColor = ConsoleColor.Cyan;
 		Console.WriteLine("=========================================");
 		Console.WriteLine($"[Stage 1/3] Task Initialization");
-		Console.WriteLine($"Source File     : {fileName}");
+		Console.WriteLine($"Target Path     : {Path.GetFileName(inputPath)} {(isDirectory ? "(Folder)" : "(File)")}");
 		Console.WriteLine($"Quality Tier    : {qualityMode.ToUpper()}");
 		Console.WriteLine($"Include Markup  : {(hasMarkup ? "YES" : "NO")}");
 		Console.WriteLine("=========================================\n");
@@ -42,22 +43,21 @@ internal class Program
 		WdExportItem item = hasMarkup ? WdExportItem.wdExportDocumentWithMarkup : WdExportItem.wdExportDocumentContent;
 		bool useISO19005_1 = false;
 
-		// 根据质量等级配置核心参数
 		switch (qualityMode)
 		{
 			case "high":
 				optimizeFor = WdExportOptimizeFor.wdExportOptimizeForPrint;
 				bookmarks = WdExportCreateBookmarks.wdExportCreateHeadingBookmarks;
-				useISO19005_1 = true; // 开启 PDF/A 标准，强制嵌入所有字体
+				useISO19005_1 = true;
 				break;
 			case "mid":
 				optimizeFor = WdExportOptimizeFor.wdExportOptimizeForPrint;
 				bookmarks = WdExportCreateBookmarks.wdExportCreateHeadingBookmarks;
-				useISO19005_1 = false; // 标准高质量，文件体积适中
+				useISO19005_1 = false;
 				break;
 			case "low":
 				optimizeFor = WdExportOptimizeFor.wdExportOptimizeForOnScreen;
-				bookmarks = WdExportCreateBookmarks.wdExportCreateNoBookmarks; // 低质量不生成书签
+				bookmarks = WdExportCreateBookmarks.wdExportCreateNoBookmarks;
 				useISO19005_1 = false;
 				break;
 			default:
@@ -66,20 +66,111 @@ internal class Program
 		}
 
 		Application? wordApp = null;
-		Document? doc = null;
+		int successCount = 0;
+		int errorCount = 0;
 
 		try
 		{
-			// ==========================================
-			// 2. 调用 Word COM 组件进行转换
-			// ==========================================
 			Console.WriteLine("[Stage 2/3] Starting background Word engine...");
+			// 只启动一次 Word 引擎，极大提升文件夹批量处理效率
 			wordApp = new Application { Visible = false };
+			Console.WriteLine("            Engine ready.\n");
 
-			Console.WriteLine("            Loading document...");
+			if (isFile)
+			{
+				bool success = ProcessSingleDocument(wordApp, inputPath, optimizeFor, bookmarks, item, useISO19005_1);
+				if (success)
+				{
+					successCount++;
+				}
+				else
+				{
+					errorCount++;
+				}
+			}
+			else if (isDirectory)
+			{
+				// 获取该文件夹下所有的 .doc 和 .docx 文件 (仅限顶层目录，防止误转整个硬盘)
+				string[] files = Directory.GetFiles(inputPath, "*.*", SearchOption.TopDirectoryOnly)
+					.Where(f => f.EndsWith(".doc", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
+					.ToArray();
+
+				Console.WriteLine($"[INFO] Found {files.Length} Word document(s) in folder.");
+
+				foreach (string file in files)
+				{
+					bool success = ProcessSingleDocument(wordApp, file, optimizeFor, bookmarks, item, useISO19005_1);
+					if (success)
+					{
+						successCount++;
+					}
+					else
+					{
+						errorCount++;
+					}
+				}
+			}
+
+			// ==========================================
+			// 3. 最终结果汇总
+			// ==========================================
+			Console.WriteLine("\n=========================================");
+			if (errorCount == 0 && successCount > 0)
+			{
+				Console.ForegroundColor = ConsoleColor.Green;
+				Console.WriteLine($"[Stage 3/3] ✅ All {successCount} task(s) completed successfully!");
+				Console.ResetColor();
+				// 成功则延迟2秒自动关闭，让人能看一眼结果
+				System.Threading.Thread.Sleep(2000);
+			}
+			else
+			{
+				Console.ForegroundColor = ConsoleColor.Red;
+				Console.WriteLine($"[Stage 3/3] ⚠️ Finished with errors. Success: {successCount}, Failed: {errorCount}");
+				Console.ResetColor();
+				Console.WriteLine("\nPlease review the logs above.");
+				Console.WriteLine("Press any key to exit...");
+				Console.ReadKey();
+			}
+		}
+		catch (Exception ex)
+		{
+			Console.ForegroundColor = ConsoleColor.Red;
+			Console.WriteLine($"\n❌ Critical Engine Error: {ex.Message}");
+			Console.ResetColor();
+			Console.WriteLine("Press any key to exit...");
+			Console.ReadKey();
+		}
+		finally
+		{
+			wordApp?.Quit();
+		}
+	}
+
+	/// <summary>
+	/// 处理单个文档的转换逻辑
+	/// </summary>
+	private static bool ProcessSingleDocument(
+		Application wordApp,
+		string sourcePath,
+		WdExportOptimizeFor optimizeFor,
+		WdExportCreateBookmarks bookmarks,
+		WdExportItem item,
+		bool useISO19005_1)
+	{
+		string fileName = Path.GetFileName(sourcePath);
+		string targetPath = Path.ChangeExtension(sourcePath, ".pdf");
+
+		// 核心需求：判断是新建还是覆盖
+		bool isReplace = File.Exists(targetPath);
+		string statusTag = isReplace ? "[REPLACE]" : "[NEW]    ";
+
+		Console.WriteLine($" -> Processing: {fileName}");
+
+		Document? doc = null;
+		try
+		{
 			doc = wordApp.Documents.Open(FileName: sourcePath, ReadOnly: true);
-
-			Console.WriteLine("            Rendering PDF and exporting format (please wait)...");
 			doc.ExportAsFixedFormat(
 				OutputFileName: targetPath,
 				ExportFormat: WdExportFormat.wdExportFormatPDF,
@@ -97,31 +188,21 @@ internal class Program
 				UseISO19005_1: useISO19005_1
 			);
 
-			// ==========================================
-			// 3. 成功结果
-			// ==========================================
-			Console.ForegroundColor = ConsoleColor.Green;
-			Console.WriteLine("\n[Stage 3/3] ✅ Conversion successful!");
+			Console.ForegroundColor = isReplace ? ConsoleColor.Yellow : ConsoleColor.Green;
+			Console.WriteLine($"    {statusTag} Saved as PDF.");
 			Console.ResetColor();
+			return true;
 		}
 		catch (Exception ex)
 		{
-			// ==========================================
-			// 3. 失败结果（拦截并暂停）
-			// ==========================================
 			Console.ForegroundColor = ConsoleColor.Red;
-			Console.WriteLine($"\n❌ Critical error occurred during conversion:");
-			Console.WriteLine($"Error Details: {ex.Message}");
+			Console.WriteLine($"    [ERROR]   Failed: {ex.Message}");
 			Console.ResetColor();
-
-			Console.WriteLine("\nPlease investigate the error above (e.g., is a PDF with the same name currently open or locked?).");
-			Console.WriteLine("Press any key to exit this window...");
-			Console.ReadKey();
+			return false;
 		}
 		finally
 		{
 			doc?.Close(SaveChanges: WdSaveOptions.wdDoNotSaveChanges);
-			wordApp?.Quit();
 		}
 	}
 }
